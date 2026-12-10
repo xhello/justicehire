@@ -1,9 +1,13 @@
 import { defineConfig, devices } from "@playwright/test";
+
+// Tests run against a production build on its own port, so a dev server on 3000 is never reused by mistake.
+const port = 3100;
+
 export default defineConfig({
   testDir: "./tests",
   fullyParallel: true,
   use: {
-    baseURL: "http://127.0.0.1:3000",
+    baseURL: `http://127.0.0.1:${port}`,
   },
   projects: [
     {
@@ -31,8 +35,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "npm run dev",
-    url: "http://127.0.0.1:3000",
-    reuseExistingServer: true,
+    command: `npm run build && npx next start --hostname 127.0.0.1 --port ${port}`,
+    url: `http://127.0.0.1:${port}/es`,
+    reuseExistingServer: false,
+    timeout: 240_000,
   },
 });
